@@ -1,0 +1,176 @@
+✅ FINAL CLEAN FIX (FOLLOW EXACTLY)
+🔴 Step 1: Stop & remove old container (once)
+docker stop student_app 2>/dev/null
+docker rm student_app 2>/dev/null
+
+🔴 Step 2: Rebuild image (DON’T delete after this)
+docker build -t student_image .
+
+
+Confirm image exists:
+
+docker images | grep student_image
+
+
+You MUST see:
+
+student_image   latest   <image_id>
+
+🔴 Step 3: Run container (HOST NETWORK)
+docker run -d \
+  --network=host \
+  --name student_app \
+  student_image
+
+
+⚠️ Do NOT delete image after this
+
+🔴 Step 4: Check container
+docker ps
+
+
+You should see:
+
+student_app   python app.py   Up
+
+🔴 Step 5: Open browser
+http://127.0.0.1:9000
+
+
+
+🔹 PART 3: JENKINS PIPELINE JOB
+✅ 8️⃣ Create New Job
+
+New Item
+
+Name:
+
+student-management-pipeline
+
+
+Select: Pipeline
+
+Click OK
+
+✅ 9️⃣ Pipeline Configuration
+🔹 Pipeline Section
+
+Choose:
+
+Pipeline script from SCM
+
+🔹 SCM
+Git
+
+🔹 Repository URL
+https://github.com/krishnakanth2707/student-management-devops.git
+
+🔹 Branch Specifier
+*/main
+
+🔹 Script Path
+Jenkinsfile
+
+
+Click Save
+
+🔹 PART 4: JENKINSFILE (VERY IMPORTANT)
+
+Create file Jenkinsfile in project root:
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/krishnakanth2707/student-management-devops.git'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                docker build -t student_image .
+                '''
+            }
+        }
+
+        stage('Stop Old Container') {
+            steps {
+                sh '''
+                docker stop student_app || true
+                docker rm student_app || true
+                '''
+            }
+        }
+
+        stage('Run Flask App Container') {
+            steps {
+                sh '''
+                docker run -d \
+                  --network=host \
+                  --name student_app \
+                  student_image
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Student Management App Deployed Successfully!'
+        }
+        failure {
+            echo 'Deployment Failed'
+        }
+    }
+}
+
+✅ 10️⃣ Push Jenkinsfile to GitHub
+git add Jenkinsfile
+git commit -m "Add Jenkins CI/CD pipeline"
+git push
+
+🔹 PART 5: RUN PIPELINE
+✅ 11️⃣ Execute Jenkins Job
+
+In Jenkins:
+
+Open student-management-pipeline
+
+Click Build Now
+
+✔ Jenkins will:
+
+Pull code from GitHub
+
+Build Docker image
+
+Stop old container
+
+Run Flask app
+
+✅ 12️⃣ Verify Deployment
+
+Open browser:
+
+http://127.0.0.1:9000
+
+
+🎉 App is LIVE via Jenkins CI/CD
+
+🔹 PART 6: DEMONSTRATION FLOW (FOR EXAM)
+💡 What to explain step-by-step:
+
+GitHub – Source code management
+
+Jenkins – CI/CD automation
+
+Pipeline – Build → Deploy
+
+Docker – Containerized Flask app
+
+Live URL – 127.0.0.1:9000
